@@ -1,0 +1,47 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: phone_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: phone_db
+      MYSQL_USER: phone_user
+      MYSQL_PASSWORD: user_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./api
+    container_name: phone_api
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_USER: phone_user
+      DB_PASSWORD: user_password
+      DB_NAME: phone_db
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./frontend
+    container_name: phone_frontend
+    restart: always
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  db_data:
+

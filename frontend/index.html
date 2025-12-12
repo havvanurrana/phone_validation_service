@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasaba Kayıt Sistemi</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: "Poppins", sans-serif;
+            background-image: url(/sirinler2.jpg);
+            background-size: cover;
+            background-position: center;
+            backdrop-filter: blur(2px);
+        }
+
+        .wooden-form {
+            width: 340px;
+            padding: 25px;
+            border-radius: 15px;
+            background: url(/ahsap.jpeg);
+            background-size: cover;
+            box-shadow: 0 0 15px rgba(0,0,0,0.4);
+            border: 3px solid #5a3e1b;
+            animation: fadeIn 1.2s ease;
+        }
+
+        .wooden-form h2 {
+            text-align: center;
+            color: #fff4d6;
+            text-shadow: 2px 2px 3px #000;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: none;
+            outline: none;
+            margin-bottom: 12px;
+            background: rgba(255,255,255,0.85);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #ffcc5c;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #ffaa00;
+            transform: scale(1.03);
+        }
+
+        .message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .success {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .error {
+            background-color: #f44336;
+            color: white;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wooden-form">
+        <h2>Kasaba Kayıt Formu</h2>
+
+        <input id="name" placeholder="Ad Soyad">
+        <input id="email" placeholder="E-posta">
+        <input id="phone" placeholder="Telefon (6 basamak)">
+        <input id="password" placeholder="Şifre" type="password">
+
+        <button onclick="register()">Kayıt Ol</button>
+
+        <div id="result" class="message" style="display:none;"></div>
+    </div>
+    <div class="count-section">
+    <button id="countBtn" class="wooden-btn">Telefon Numarası Sayısı</button>
+    <p id="countResult"></p>
+</div>
+
+<script>
+async function register() {
+    const data = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value,
+        password: document.getElementById("password").value
+    };
+
+    const resultBox = document.getElementById("result");
+    resultBox.style.display = "none";
+
+    try {
+        const response = await fetch("http://localhost:5000/api/registration", {
+            method: "POST",
+            headers: { "Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (result.status === "accepted") {
+            resultBox.className = "message success";
+            resultBox.innerText = "Kayıt başarıyla oluşturuldu!";
+        } else {
+            resultBox.className = "message error";
+            resultBox.innerText = result.message || "Hata oluştu.";
+        }
+
+        resultBox.style.display = "block";
+
+    } catch (err) {
+        resultBox.className = "message error";
+        resultBox.innerText = "Sunucuya bağlanılamadı!";
+        resultBox.style.display = "block";
+    }
+}
+    document.getElementById("countBtn").addEventListener("click", () => {
+    fetch("http://localhost:5000/api/phone/count")
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("countResult").textContent =
+                "Total valid phone numbers in the village: " + data.count;
+            document.getElementById("countResult").style.color = "black";
+        })
+        .catch(err => {
+            document.getElementById("countResult").textContent =
+                "Could not retrieve count. API unreachable.";
+            document.getElementById("countResult").style.color = "red";
+        });
+});
+</script>
+
+</body>
+</html>
